@@ -1,0 +1,41 @@
+{
+  "candidate_name": "Priya Menon",
+  "overall_match_score": 0,
+  "fit_status": "Weak Match",
+  "category_scores": {
+    "core_skills": {
+      "score": 0,
+      "weight": "30%",
+      "justification": "The candidate's resume does not mention any of the required core skills such as Python 3.10+, Pandas, NumPy, Regex, PyMuPDF, or APIs."
+    },
+    "projects_and_assignments": {
+      "score": 0,
+      "weight": "25%",
+      "justification": "There are no projects or assignments mentioned in the candidate's resume that demonstrate end-to-end project complexity."
+    },
+    "experience_internships": {
+      "score": 0,
+      "weight": "15%",
+      "justification": "The candidate's experience is in graphic design and social media management, which does not align with the required industry exposure or backend/API development experience."
+    },
+    "academic_qualification": {
+      "score": 0,
+      "weight": "15%",
+      "justification": "The candidate's academic background is in Visual Communication (BFA), which does not meet the required CS/AI/Data Science degree."
+    },
+    "resume_quality": {
+      "score": 0,
+      "weight": "15%",
+      "justification": "The candidate's resume lacks a clear hierarchy, quantifiable impact metrics, and contains no relevant technical keywords or skills."
+    }
+  },
+  "key_strengths": [],
+  "skill_gaps": [
+    "Python 3.10+ programming",
+    "Data processing and manipulation using Pandas, NumPy, and Regex",
+    "Document parsing using PyMuPDF or similar libraries",
+    "API integration and backend development",
+    "Academic background in CS/AI/Data Science"
+  ],
+  "hiring_manager_recommendation": "The candidate does not meet the minimum requirements for the Python AI & Data Science Trainee role. It is recommended to consider other candidates with more relevant technical skills and experience."
+}

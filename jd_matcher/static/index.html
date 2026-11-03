@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JD Matcher — Python AI & Data Science Candidate Evaluator</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome for Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0f7ff',
+              500: '#2563eb',
+              600: '#1d4ed8',
+              700: '#1e40af'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .drag-over { border-color: #2563eb !important; background-color: #eff6ff !important; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col font-sans antialiased">
+
+  <!-- Navigation Bar -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white font-bold shadow-md">
+          <i class="fa-solid fa-brain text-lg"></i>
+        </div>
+        <div>
+          <h1 class="text-xl font-bold tracking-tight text-slate-900 leading-tight">JD Matcher</h1>
+          <p class="text-xs text-slate-500 font-medium">ASSIGN-AI-01: Python AI & Data Science Trainee Evaluator</p>
+        </div>
+      </div>
+      <div id="statusBadge" class="flex items-center space-x-2 text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-100 text-slate-600">
+        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+        <span>Checking API Key...</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full">
+    
+    <!-- Intro Banner -->
+    <div class="mb-8 bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 text-white p-6 rounded-2xl shadow-lg flex flex-col md:flex-row items-center justify-between gap-4">
+      <div>
+        <h2 class="text-2xl font-bold">5-Dimension Human-Grade Candidate Review</h2>
+        <p class="text-blue-100 text-sm mt-1 max-w-2xl">
+          Evaluates candidate resumes (.pdf / .docx) against the benchmark Python AI & Data Science Trainee job description with strict factuality, token optimization, and Pydantic validation.
+        </p>
+      </div>
+      <div class="flex items-center space-x-3 text-xs bg-white/10 backdrop-blur px-4 py-2.5 rounded-xl border border-white/10 shrink-0">
+        <div class="text-center px-1.5">
+          <span class="block font-bold text-white">30%</span>
+          <span class="text-blue-200 text-[10px]">Core Skills</span>
+        </div>
+        <div class="w-px h-6 bg-white/20"></div>
+        <div class="text-center px-1.5">
+          <span class="block font-bold text-white">25%</span>
+          <span class="text-blue-200 text-[10px]">Projects</span>
+        </div>
+        <div class="w-px h-6 bg-white/20"></div>
+        <div class="text-center px-1.5">
+          <span class="block font-bold text-white">15%</span>
+          <span class="text-blue-200 text-[10px]">Experience</span>
+        </div>
+        <div class="w-px h-6 bg-white/20"></div>
+        <div class="text-center px-1.5">
+          <span class="block font-bold text-white">15%</span>
+          <span class="text-blue-200 text-[10px]">Academics</span>
+        </div>
+        <div class="w-px h-6 bg-white/20"></div>
+        <div class="text-center px-1.5">
+          <span class="block font-bold text-white">15%</span>
+          <span class="text-blue-200 text-[10px]">Quality</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Two-Column Grid for Input & Results -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      
+      <!-- Left Form Column (5 cols) -->
+      <section class="lg:col-span-5 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+        <form id="evalForm" class="space-y-6" onsubmit="event.preventDefault(); startEvaluation();">
+          
+          <!-- Resume Upload Section -->
+          <div>
+            <label class="block text-sm font-semibold text-slate-800 mb-2 flex items-center justify-between">
+              <span>1. Candidate Resume</span>
+              <span class="text-xs font-normal text-slate-400">PDF or DOCX</span>
+            </label>
+            
+            <div id="dropZone" class="border-2 border-dashed border-slate-300 rounded-xl p-5 text-center cursor-pointer transition hover:border-blue-500 bg-slate-50/50">
+              <input type="file" id="resumeFile" accept=".pdf,.docx" class="hidden" onchange="handleResumeFileSelect(this.files)">
+              <div id="dropPrompt" class="space-y-2">
+                <div class="w-10 h-10 mx-auto rounded-full bg-blue-100 text-blue-600 flex items-center justify-center">
+                  <i class="fa-solid fa-cloud-arrow-up text-lg"></i>
+                </div>
+                <p class="text-sm font-medium text-slate-700">Drag & drop resume or <span class="text-blue-600 underline">browse</span></p>
+                <p class="text-xs text-slate-400">Try sample_resumes/candidate1_strong.pdf</p>
+              </div>
+              <div id="fileSelected" class="hidden flex items-center justify-between p-3 bg-blue-50 rounded-lg text-blue-800 text-xs">
+                <div class="flex items-center space-x-2 truncate">
+                  <i class="fa-solid fa-file-pdf text-blue-600 text-base" id="fileIcon"></i>
+                  <span id="fileName" class="font-semibold truncate">resume.pdf</span>
+                </div>
+                <button type="button" onclick="clearResumeFile(event)" class="text-slate-400 hover:text-red-500 ml-2">
+                  <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Job Description Section -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label class="block text-sm font-semibold text-slate-800">2. Benchmark Job Description</label>
+              <div class="flex text-xs rounded-lg bg-slate-100 p-0.5 font-medium">
+                <button type="button" id="tabTextBtn" onclick="switchJdTab('text')" class="px-2.5 py-1 rounded-md bg-white shadow-xs text-slate-800">Paste Text</button>
+                <button type="button" id="tabFileBtn" onclick="switchJdTab('file')" class="px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-700">Upload jd.txt</button>
+              </div>
+            </div>
+
+            <!-- Paste Text Tab -->
+            <div id="jdTextTab" class="space-y-2">
+              <textarea id="jdTextInput" rows="6" placeholder="Paste jd.txt contents or click 'Load Benchmark JD'..." class="w-full text-xs p-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono bg-slate-50/50"></textarea>
+              <button type="button" onclick="loadDefaultBenchmarkJd()" class="text-xs text-blue-600 hover:text-blue-800 font-semibold flex items-center space-x-1">
+                <i class="fa-solid fa-bolt"></i>
+                <span>Load Benchmark jd.txt</span>
+              </button>
+            </div>
+
+            <!-- Upload File Tab -->
+            <div id="jdFileTab" class="hidden space-y-2">
+              <input type="file" id="jdFileInput" accept=".txt,.pdf,.docx" class="block w-full text-xs text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer border border-slate-200 rounded-xl p-2 bg-slate-50/50">
+              <p class="text-[11px] text-slate-400">Select jd.txt from repository root</p>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <button type="submit" id="submitBtn" class="w-full py-3 px-4 rounded-xl font-semibold text-white bg-blue-600 hover:bg-blue-700 active:scale-[0.99] transition shadow-md flex items-center justify-center space-x-2 cursor-pointer">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span>Evaluate Match</span>
+          </button>
+        </form>
+
+        <!-- Error Message Alert -->
+        <div id="errorAlert" class="hidden p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs space-y-1">
+          <div class="flex items-center space-x-2 font-bold">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <span>Error</span>
+          </div>
+          <p id="errorMsg"></p>
+        </div>
+      </section>
+
+      <!-- Right Column: Results & Report (7 cols) -->
+      <section class="lg:col-span-7 space-y-6">
+        
+        <!-- Placeholder / Empty State -->
+        <div id="emptyState" class="bg-white p-12 rounded-2xl border border-slate-200 text-center space-y-3">
+          <div class="w-16 h-16 mx-auto rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
+            <i class="fa-solid fa-clipboard-check text-2xl"></i>
+          </div>
+          <h3 class="text-base font-bold text-slate-700">No Evaluation Performed Yet</h3>
+          <p class="text-xs text-slate-400 max-w-md mx-auto">
+            Select a candidate resume from <code>sample_resumes/</code>, provide <code>jd.txt</code>, and click <strong>"Evaluate Match"</strong>.
+          </p>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loadingState" class="hidden bg-white p-12 rounded-2xl border border-slate-200 text-center space-y-4">
+          <div class="inline-block animate-spin w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full"></div>
+          <h3 class="text-base font-bold text-slate-800">Analyzing Candidate Match...</h3>
+          <p class="text-xs text-slate-400 max-w-sm mx-auto">
+            Extracting text, computing token economy & lexical overlap, invoking OpenRouter LLM, and validating against Pydantic schema.
+          </p>
+        </div>
+
+        <!-- Evaluation Results Content -->
+        <div id="resultsCard" class="hidden space-y-6">
+          
+          <!-- Top Score Overview Banner -->
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div class="space-y-1 text-center sm:text-left">
+              <div class="flex items-center space-x-2">
+                <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700">ASSIGN-AI-01</span>
+                <span id="fitStatusBadge" class="inline-block text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full">Fit Status</span>
+              </div>
+              <h2 id="resCandidateName" class="text-2xl font-bold text-slate-900">Candidate Name</h2>
+              <p id="resOverlap" class="text-xs text-slate-500 font-medium"></p>
+            </div>
+
+            <!-- Score Radial Gauge -->
+            <div class="flex flex-col items-center justify-center shrink-0">
+              <div id="overallScoreBadge" class="w-24 h-24 rounded-full border-4 flex flex-col items-center justify-center shadow-inner">
+                <span id="overallScoreNum" class="text-3xl font-extrabold">--</span>
+                <span class="text-[10px] font-semibold text-slate-400 uppercase">out of 100</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5 Category Score Breakdown Grid -->
+          <div class="space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Official Rubric Breakdown (100% Total)</h3>
+            <div class="grid grid-cols-1 gap-3">
+              
+              <!-- 1. Core Skills -->
+              <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-800">1. Core Skills Match (30%)</span>
+                  <span id="scoreSkills" class="text-xs font-extrabold text-blue-600">--%</span>
+                </div>
+                <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                  <div id="barSkills" class="bg-blue-600 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <p id="justSkills" class="text-xs text-slate-600 leading-relaxed"></p>
+              </div>
+
+              <!-- 2. Projects -->
+              <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-800">2. Projects & Implementation (25%)</span>
+                  <span id="scoreProjects" class="text-xs font-extrabold text-indigo-600">--%</span>
+                </div>
+                <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                  <div id="barProjects" class="bg-indigo-600 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <p id="justProjects" class="text-xs text-slate-600 leading-relaxed"></p>
+              </div>
+
+              <!-- 3. Experience -->
+              <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-800">3. Experience & Internships (15%)</span>
+                  <span id="scoreExp" class="text-xs font-extrabold text-teal-600">--%</span>
+                </div>
+                <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                  <div id="barExp" class="bg-teal-600 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <p id="justExp" class="text-xs text-slate-600 leading-relaxed"></p>
+              </div>
+
+              <!-- 4. Academics -->
+              <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-800">4. Academic Background & Foundations (15%)</span>
+                  <span id="scoreAcad" class="text-xs font-extrabold text-amber-600">--%</span>
+                </div>
+                <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                  <div id="barAcad" class="bg-amber-600 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <p id="justAcad" class="text-xs text-slate-600 leading-relaxed"></p>
+              </div>
+
+              <!-- 5. Quality -->
+              <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-800">5. Resume Structure & Quality (15%)</span>
+                  <span id="scoreQual" class="text-xs font-extrabold text-purple-600">--%</span>
+                </div>
+                <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                  <div id="barQual" class="bg-purple-600 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <p id="justQual" class="text-xs text-slate-600 leading-relaxed"></p>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Strengths, Gaps & Recommendation -->
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
+            <div>
+              <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-700 flex items-center space-x-2 mb-2">
+                <i class="fa-solid fa-circle-check"></i>
+                <span>Key Strengths</span>
+              </h4>
+              <ul id="strengthsList" class="space-y-1.5 text-xs text-slate-700 pl-5 list-disc"></ul>
+            </div>
+
+            <div>
+              <h4 class="text-xs font-bold uppercase tracking-wider text-rose-600 flex items-center space-x-2 mb-2">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <span>Skill Gaps</span>
+              </h4>
+              <ul id="gapsList" class="space-y-1.5 text-xs text-slate-700 pl-5 list-disc"></ul>
+            </div>
+
+            <div class="p-4 bg-blue-50/70 border border-blue-200 rounded-xl space-y-1">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-blue-800 flex items-center space-x-2">
+                <i class="fa-solid fa-user-check"></i>
+                <span>Hiring Manager Recommendation</span>
+              </h4>
+              <p id="recText" class="text-xs text-blue-900 leading-relaxed"></p>
+            </div>
+          </div>
+
+          <!-- Download Buttons -->
+          <div class="flex items-center justify-end space-x-3">
+            <button onclick="downloadFile(currentMarkdownReport, 'evaluation_report.md', 'text/markdown')" class="px-4 py-2 rounded-xl font-semibold text-xs text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 transition shadow-xs flex items-center space-x-2 cursor-pointer">
+              <i class="fa-solid fa-file-code text-slate-500"></i>
+              <span>Download Markdown (.md)</span>
+            </button>
+            <button onclick="downloadFile(currentJsonReport, 'evaluation_report.json', 'application/json')" class="px-4 py-2 rounded-xl font-semibold text-xs text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 transition shadow-xs flex items-center space-x-2 cursor-pointer">
+              <i class="fa-solid fa-download text-slate-500"></i>
+              <span>Download JSON (.json)</span>
+            </button>
+          </div>
+
+        </div>
+
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400">
+    ASSIGN-AI-01: Python AI & Data Science Trainee Assessment Pipeline. Built with Python 3.10+, FastAPI, and OpenRouter AI.
+  </footer>
+
+  <!-- Frontend JavaScript -->
+  <script>
+    let activeJdTab = 'text';
+    let currentMarkdownReport = '';
+    let currentJsonReport = '';
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      setupDragAndDrop();
+      try {
+        const res = await fetch('/api/health');
+        const data = await res.json();
+        const badge = document.getElementById('statusBadge');
+        if (data.api_key_configured) {
+          badge.className = "flex items-center space-x-2 text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200";
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>OpenRouter Ready</span>';
+        } else {
+          badge.className = "flex items-center space-x-2 text-xs font-semibold px-3 py-1.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200";
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span><span>Add API Key in .env</span>';
+        }
+      } catch (err) {
+        console.error("Health check error:", err);
+      }
+    });
+
+    async function loadDefaultBenchmarkJd() {
+      const defaultText = `Job Title: Python AI & Data Science Trainee
+Department: Artificial Intelligence & Engineering
+Location: Kochi, Kerala, India (Hybrid / On-site)
+Engagement: Full-Time Trainee / Internship (6 Months leading to Full-Time Role)
+
+Role Overview:
+We are seeking an enthusiastic, hands-on Python AI & Data Science Trainee to join our core product engineering team. You will assist in developing production-grade GenAI pipelines, document intelligence engines, automated data processing workflows, and backend microservices.
+
+Key Responsibilities:
+- Design and implement Python scripts to ingest, parse, clean, and structure unstructured documents (PDFs, Word documents, JSON, HTML).
+- Build LLM-powered features using modern APIs (OpenRouter, OpenAI, HuggingFace) and local inference runtimes (e.g., Ollama).
+- Implement token-efficient prompt engineering, retrieval-augmented generation (RAG) components, and embeddings-based semantic search.
+- Write modular, unit-tested, and PEP 8-compliant code adhering to strict linting and code quality standards.
+- Assist in developing backend data endpoints using lightweight web frameworks (FastAPI or Django/HTMX).
+
+Required Technical Skills:
+- Core Python: Proficient in Python 3.10+, data structures, OOP concepts, file I/O, error handling, and type hinting.
+- Data Processing & Manipulation: Hands-on experience with Pandas, NumPy, and Regular Expressions (re).
+- Document Parsing: Familiarity with libraries such as pypdf, pdfplumber, PyMuPDF (fitz), or python-docx.
+- AI & LLM Foundations: Understanding of prompt engineering, temperature/top-p parameters, embeddings, cosine similarity, and vector indexing.
+- API Integration: Experience with REST APIs, the requests library, or SDK integrations with rate-limiting and retry logic.
+- Developer Tools: Git/GitHub, virtual environments (venv), and Linux/Unix CLI familiarity.
+
+Academic & Eligibility Criteria:
+- Bachelor's or Master's degree in Computer Science, Data Science, Artificial Intelligence, Mathematics, Information Technology, or related quantitative disciplines.
+- Graduating batch of 2024, 2025, or 2026 (Freshers and final-year students eligible).`;
+
+      document.getElementById('jdTextInput').value = defaultText;
+    }
+
+    function setupDragAndDrop() {
+      const dropZone = document.getElementById('dropZone');
+      const fileInput = document.getElementById('resumeFile');
+
+      dropZone.addEventListener('click', () => fileInput.click());
+
+      ['dragenter', 'dragover'].forEach(eventName => {
+        dropZone.addEventListener(eventName, (e) => {
+          e.preventDefault();
+          dropZone.classList.add('drag-over');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach(eventName => {
+        dropZone.addEventListener(eventName, (e) => {
+          e.preventDefault();
+          dropZone.classList.remove('drag-over');
+        });
+      });
+
+      dropZone.addEventListener('drop', (e) => {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        if (files.length) {
+          fileInput.files = files;
+          handleResumeFileSelect(files);
+        }
+      });
+    }
+
+    function handleResumeFileSelect(files) {
+      if (!files.length) return;
+      const file = files[0];
+      document.getElementById('fileName').textContent = file.name;
+      document.getElementById('dropPrompt').classList.add('hidden');
+      document.getElementById('fileSelected').classList.remove('hidden');
+
+      const icon = document.getElementById('fileIcon');
+      if (file.name.endsWith('.docx')) {
+        icon.className = "fa-solid fa-file-word text-blue-600 text-base";
+      } else {
+        icon.className = "fa-solid fa-file-pdf text-red-500 text-base";
+      }
+    }
+
+    function clearResumeFile(e) {
+      e.stopPropagation();
+      document.getElementById('resumeFile').value = '';
+      document.getElementById('dropPrompt').classList.remove('hidden');
+      document.getElementById('fileSelected').classList.add('hidden');
+    }
+
+    function switchJdTab(tab) {
+      activeJdTab = tab;
+      const textTab = document.getElementById('jdTextTab');
+      const fileTab = document.getElementById('jdFileTab');
+      const textBtn = document.getElementById('tabTextBtn');
+      const fileBtn = document.getElementById('tabFileBtn');
+
+      if (tab === 'text') {
+        textTab.classList.remove('hidden');
+        fileTab.classList.add('hidden');
+        textBtn.className = "px-2.5 py-1 rounded-md bg-white shadow-xs text-slate-800 font-semibold";
+        fileBtn.className = "px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-700";
+      } else {
+        textTab.classList.add('hidden');
+        fileTab.classList.remove('hidden');
+        fileBtn.className = "px-2.5 py-1 rounded-md bg-white shadow-xs text-slate-800 font-semibold";
+        textBtn.className = "px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-700";
+      }
+    }
+
+    async function startEvaluation() {
+      const errorAlert = document.getElementById('errorAlert');
+      errorAlert.classList.add('hidden');
+
+      const resumeFiles = document.getElementById('resumeFile').files;
+      if (!resumeFiles.length) {
+        showError("Please upload a resume file (.pdf or .docx).");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('resume', resumeFiles[0]);
+
+      if (activeJdTab === 'text') {
+        let textVal = document.getElementById('jdTextInput').value.trim();
+        if (!textVal) {
+          await loadDefaultBenchmarkJd();
+          textVal = document.getElementById('jdTextInput').value.trim();
+        }
+        formData.append('jd_text', textVal);
+      } else {
+        const jdFiles = document.getElementById('jdFileInput').files;
+        if (!jdFiles.length) {
+          showError("Please select jd.txt.");
+          return;
+        }
+        formData.append('jd_file', jdFiles[0]);
+      }
+
+      document.getElementById('emptyState').classList.add('hidden');
+      document.getElementById('resultsCard').classList.add('hidden');
+      document.getElementById('loadingState').classList.remove('hidden');
+      document.getElementById('submitBtn').disabled = true;
+
+      try {
+        const response = await fetch('/api/evaluate', {
+          method: 'POST',
+          body: formData
+        });
+
+        const result = await response.json();
+        if (!response.ok) {
+          throw new Error(result.detail || 'Evaluation request failed.');
+        }
+
+        renderEvaluationResults(result.data, result.overlap_score, result.formatted_markdown);
+
+      } catch (err) {
+        showError(err.message);
+        document.getElementById('emptyState').classList.remove('hidden');
+      } finally {
+        document.getElementById('loadingState').classList.add('hidden');
+        document.getElementById('submitBtn').disabled = false;
+      }
+    }
+
+    function showError(msg) {
+      const errorAlert = document.getElementById('errorAlert');
+      const errorMsg = document.getElementById('errorMsg');
+      errorMsg.textContent = msg;
+      errorAlert.classList.remove('hidden');
+    }
+
+    function renderEvaluationResults(data, overlap, mdReport) {
+      currentMarkdownReport = mdReport;
+      currentJsonReport = JSON.stringify(data, null, 2);
+
+      document.getElementById('resCandidateName').textContent = data.candidate_name || 'Candidate';
+      document.getElementById('resOverlap').textContent = `Lexical Overlap: ${overlap}%`;
+
+      const overall = data.overall_match_score || 0;
+      document.getElementById('overallScoreNum').textContent = overall;
+
+      const badge = document.getElementById('overallScoreBadge');
+      const statusBadge = document.getElementById('fitStatusBadge');
+      statusBadge.textContent = data.fit_status;
+
+      if (data.fit_status === "Strong Match") {
+        badge.className = "w-24 h-24 rounded-full border-4 border-emerald-500 bg-emerald-50 text-emerald-700 flex flex-col items-center justify-center shadow-sm";
+        statusBadge.className = "inline-block text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
+      } else if (data.fit_status === "Moderate Match") {
+        badge.className = "w-24 h-24 rounded-full border-4 border-amber-500 bg-amber-50 text-amber-700 flex flex-col items-center justify-center shadow-sm";
+        statusBadge.className = "inline-block text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800";
+      } else {
+        badge.className = "w-24 h-24 rounded-full border-4 border-rose-500 bg-rose-50 text-rose-700 flex flex-col items-center justify-center shadow-sm";
+        statusBadge.className = "inline-block text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800";
+      }
+
+      const cat = data.category_scores;
+      // 1. Core Skills
+      document.getElementById('scoreSkills').textContent = `${cat.core_skills.score}%`;
+      document.getElementById('barSkills').style.width = `${cat.core_skills.score}%`;
+      document.getElementById('justSkills').textContent = cat.core_skills.justification;
+
+      // 2. Projects
+      document.getElementById('scoreProjects').textContent = `${cat.projects_and_assignments.score}%`;
+      document.getElementById('barProjects').style.width = `${cat.projects_and_assignments.score}%`;
+      document.getElementById('justProjects').textContent = cat.projects_and_assignments.justification;
+
+      // 3. Experience
+      document.getElementById('scoreExp').textContent = `${cat.experience_internships.score}%`;
+      document.getElementById('barExp').style.width = `${cat.experience_internships.score}%`;
+      document.getElementById('justExp').textContent = cat.experience_internships.justification;
+
+      // 4. Academics
+      document.getElementById('scoreAcad').textContent = `${cat.academic_qualification.score}%`;
+      document.getElementById('barAcad').style.width = `${cat.academic_qualification.score}%`;
+      document.getElementById('justAcad').textContent = cat.academic_qualification.justification;
+
+      // 5. Quality
+      document.getElementById('scoreQual').textContent = `${cat.resume_quality.score}%`;
+      document.getElementById('barQual').style.width = `${cat.resume_quality.score}%`;
+      document.getElementById('justQual').textContent = cat.resume_quality.justification;
+
+      // Lists
+      document.getElementById('strengthsList').innerHTML = (data.key_strengths && data.key_strengths.length)
+        ? data.key_strengths.map(s => `<li>${s}</li>`).join('')
+        : '<li class="text-slate-400 italic">None identified for this specific role.</li>';
+
+      document.getElementById('gapsList').innerHTML = (data.skill_gaps && data.skill_gaps.length)
+        ? data.skill_gaps.map(g => `<li>${g}</li>`).join('')
+        : '<li class="text-slate-400 italic">No critical skill gaps identified.</li>';
+
+      document.getElementById('recText').textContent = data.hiring_manager_recommendation;
+
+      document.getElementById('resultsCard').classList.remove('hidden');
+    }
+
+    function downloadFile(content, filename, type) {
+      if (!content) return;
+      const blob = new Blob([content], { type: `${type};charset=utf-8` });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
